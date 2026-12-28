@@ -1,0 +1,11 @@
+Issue #9. Build Fluorite has failed in Ensure patched image since Dec 14:
+Force-use-vpython3-for-all-scripts.patch expected script_executable =
+"python3" but tag 154.0.8037.0 has script_executable =
+"//third_party/cpython3/host/bin/python3". Retargeted the hunk, kept the
+intent (vpython3 wins over the bundled interpreter). The fallback was dead
+too: it ran 'git apply -p1 --fuzz=10' and git apply has no --fuzz, so any
+context drift became "unknown option fuzz=10" and exit 1 instead of the
+self-healing the comment promised. Swapped to GNU patch (already in the
+base-devel image) with -f/--no-backup-if-mismatch/--reject-file=- so it
+stays non-interactive and leaves no .orig/.rej for git add -A. Verified
+both paths in throwaway repos seeded with the real tag .gn.
