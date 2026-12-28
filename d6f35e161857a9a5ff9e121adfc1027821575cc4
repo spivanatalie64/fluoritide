@@ -1,0 +1,10 @@
+Issue #5. YAML literal block scalars end at the first line indented less
+than the block base (10 spaces here), so the pasted python terminated the
+run: value and the rest of the step became bogus YAML keys - GitHub rejected
+check-git-apply.yaml with "error in your yaml syntax on line 58" on every
+build/** push. Indenting the python keeps it in the scalar (YAML strips the
+base indent, so the python source is byte-identical in meaning and relative
+indentation is untouched). Also removed the stray " a" in the fallback curl
+URL, same line, which made the second branch_commits fetch hit a nonsense
+path. No parser logic changed - verified last/first outputs against sample
+HTML.
