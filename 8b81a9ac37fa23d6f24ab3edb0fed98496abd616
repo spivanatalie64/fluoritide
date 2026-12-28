@@ -1,0 +1,9 @@
+Issue #7. check-git-apply was copied from the old fluorite repo and kept
+hardcoding that name: the branch_commits page for a fluoritide commit 404s
+on fluorite, so the parser returned empty and the job died with "Can not
+recover the base commit". github.repository makes it repo-agnostic - works
+in fluorite, fluoritide, or a fork. Checkout ref switched to env.RTAG so a
+push from a feature branch checks out the pushed commit instead of falling
+back to the default branch via the empty dispatch input. Verified with the
+real branch_commits HTML for 4c44bc8 on fluoritide: HTTP 200, parser prints
+main.
