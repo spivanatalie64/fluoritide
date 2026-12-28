@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       rtag:
-        description: 'spivanatalie64/fluorite TAG or COMMIT'
+        description: 'TAG or COMMIT'
         required: true
         default: ''
 
@@ -56,7 +56,7 @@ jobs:
 
           # why: embedded python must stay indented under the block scalar;
           # a line at column 0 ends the run: block and breaks the YAML.
-          BRANCH=$(curl -sSL https://github.com/spivanatalie64/fluorite/branch_commits/$RTAG | python3 -c '
+          BRANCH=$(curl -sSL https://github.com/${{ github.repository }}/branch_commits/$RTAG | python3 -c '
           import sys
           from html.parser import HTMLParser
           class P(HTMLParser):
@@ -73,7 +73,7 @@ jobs:
             if self.i and getattr(self, "c", False): self.b.append(d.strip())
           p = P(); p.feed(sys.stdin.read()); print(p.b[-1] if p.b else "")')
           if [ -z "${BRANCH}" ]; then
-            BRANCH=$(curl -sSL https://github.com/spivanatalie64/fluorite/branch_commits/$RTAG | python3 -c '
+            BRANCH=$(curl -sSL https://github.com/${{ github.repository }}/branch_commits/$RTAG | python3 -c '
           import sys
           from html.parser import HTMLParser
           class P(HTMLParser):
@@ -96,11 +96,11 @@ jobs:
           fi
           echo "BRANCH=$BRANCH" >> $GITHUB_ENV
 
-      - name: Checkout 'spivanatalie64/fluorite' ${{ env.BRANCH }}
+      - name: Checkout ${{ github.repository }} ${{ env.BRANCH }}
         uses: actions/checkout@v4
         with:
-            repository: 'spivanatalie64/fluorite'
-            ref: ${{ github.event.inputs.rtag }}
+            repository: ${{ github.repository }}
+            ref: ${{ env.RTAG }}
             path: 'cromite'
             fetch-depth: 1
 
