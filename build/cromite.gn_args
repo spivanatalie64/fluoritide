@@ -1,5 +1,8 @@
 android_channel="stable"
-blink_symbol_level=1
+# blink_symbol_level is left at its default (-1 = follow symbol_level).
+# Pinning it to 1 kept Blink's line tables on linux/win where symbol_level=0,
+# which is dead weight in the binary and in the link. Android still gets 1
+# because its symbol_level is 1. See issue #3.
 build_contextual_search=false
 chrome_pgo_phase=0
 dcheck_always_on=false
@@ -18,7 +21,9 @@ is_official_build=true
 rtc_build_examples=false
 symbol_level=1
 treat_warnings_as_errors=true
-use_debug_fission=true
+# use_debug_fission is set in the android block below, not here: it is only
+# valid with symbol_level >= 1 (compiler.gni asserts on it), and linux/win
+# deliberately run at symbol_level = 0. Global here killed gn gen for linux.
 use_official_google_api_keys=false
 use_rtti=false
 enable_arcore=false
@@ -92,6 +97,10 @@ not_needed(["_target_build", "_is_debug_build"])
 if (target_os == "android") {
   target_os = "android" # fix traffic annotation auditor
   #enable_kythe_annotations = true
+
+  # Only android: this needs symbol_level >= 1 and android builds at 1.
+  # Keeping it scoped here is what upstream Cromite does; global was a bug.
+  use_debug_fission = true
 
   chrome_public_manifest_package = "org.cromite.cromite"
   system_webview_package_name="org.cromite.webview" #"com.android.webview"
