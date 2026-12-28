@@ -1,0 +1,7 @@
+Issue #3. Upstream Cromite keeps use_debug_fission inside the android block;
+lifting it to the global args made every linux/win target trip
+compiler.gni's "Debug fission requires symbol_level >= 1" assert because
+both set symbol_level = 0. blink_symbol_level was pinned to 1 which forced
+Blink's DWARF line tables onto linux/win despite symbol_level=0 - dead
+weight in the binary and the link. Both changes are no-ops for android
+(symbol_level stays 1 there).
