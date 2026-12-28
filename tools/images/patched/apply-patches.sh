@@ -75,7 +75,11 @@ for file in $(cat $PATCH_LIST) ; do
     git am --abort
 
     echo -e "\033[0;33m     clean apply failed, retrying with fuzz ${NC}"
-    if git apply -p1 --fuzz=10 --whitespace=nowarn $PATCH_DIR/$file; then
+    # GNU patch, not git apply: git apply has no --fuzz option and used to die
+    # with "unknown option `fuzz=10'" the moment a patch needed the fallback.
+    # -f keeps it non-interactive, --reject-file=- drops .rej files, and
+    # --no-backup-if-mismatch leaves no .orig droppings for git add -A.
+    if patch -p1 --fuzz=10 --no-backup-if-mismatch --reject-file=- -f -s < $PATCH_DIR/$file; then
       git add -A
       commit_plumbing "$(basename $file)"
       echo "$file" >> /workspace/patches_applied_with_fallback.txt
